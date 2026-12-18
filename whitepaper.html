@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xentrium — Whitepaper</title>
+<meta name="description" content="The Xentrium whitepaper: a state-based network where every wallet is a full node, staking is validating, and your history belongs to you.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://xentrium.com/whitepaper.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Xentrium">
+<meta property="og:title" content="Xentrium (XNT) — Whitepaper">
+<meta property="og:description" content="The full Xentrium whitepaper: state-based architecture, sortition consensus, economics, constitution.">
+<meta property="og:url" content="https://xentrium.com/whitepaper.html">
+<meta property="og:image" content="https://xentrium.com/assets/whitepaper_header.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Xentrium (XNT) — Whitepaper",
+  "version": "1.0",
+  "datePublished": "2026-12-17",
+  "author": { "@type": "Organization", "name": "Xentrium Community" },
+  "publisher": { "@type": "Organization", "name": "Xentrium", "logo": "https://xentrium.com/assets/logo.png" },
+  "url": "https://xentrium.com/whitepaper.html",
+  "image": "https://xentrium.com/assets/whitepaper_header.jpg"
+}
+</script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="whitepaper.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.png" alt="Xentrium logo" width="32" height="32">
+      <span>Xentrium</span>
+    </a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#economics">Economics</a>
+      <a href="#consensus">Consensus</a>
+      <a href="#liability">Disclaimer</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wp">
+
+  <div class="wp-title">
+    <h1>Xentrium (XNT) — Whitepaper</h1>
+    <p class="wp-meta">Version 1.0 · December 2026 · Community edition · Based on TAD v2.3 and the Vision &amp; Economics document</p>
+  </div>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#abstract">Abstract</a></li>
+      <li><a href="#vision">Vision — why Xentrium exists</a></li>
+      <li><a href="#architecture">Architecture — state, not history</a></li>
+      <li><a href="#node">Every wallet is a full node</a></li>
+      <li><a href="#consensus">Consensus — sortition committee</a></li>
+      <li><a href="#network">Network layer</a></li>
+      <li><a href="#snapshots">Snapshots and the 30-day window</a></li>
+      <li><a href="#receipts">Receipts and finality certificates</a></li>
+      <li><a href="#vault">The vault — wallet security</a></li>
+      <li><a href="#backup">Backup, restore and migration</a></li>
+      <li><a href="#staking">Staking is validating</a></li>
+      <li><a href="#economics">Economics — supply, emission, fees</a></li>
+      <li><a href="#slashing">Slashing</a></li>
+      <li><a href="#governance">Governance</a></li>
+      <li><a href="#constitution">The constitution</a></li>
+      <li><a href="#invariants">Supply accounting invariants</a></li>
+      <li><a href="#machineid">MachineID</a></li>
+      <li><a href="#duplicate">Duplicate wallet guard</a></li>
+      <li><a href="#deployment">Deployment</a></li>
+      <li><a href="#liability">Community project &amp; liability</a></li>
+    </ol>
+  </nav>
+
+  <section id="abstract">
+    <h2>1. Abstract</h2>
+    <p>Xentrium is a state-based digital currency network. It is not a
+    blockchain: it maintains no eternal, ever-growing ledger of everyone's
+    transactions. Instead the network keeps only what is true now — balances,
+    locked stakes and active validators — plus a 30-day validation window of
+    recent transactions. Everything else is returned to its rightful owner:
+    each participant's own transaction history lives exclusively in their own
+    wallet, sealed as cryptographic receipts.</p>
+    <p>Every Xentrium wallet is a full node. One application — roughly 15&nbsp;MB —
+    contains the wallet, the node software and the complete network state.
+    There is no mining; security comes from validators with stake at risk,
+    selected by a stake-proportional sortition into a fixed 51-seat committee,
+    with finality at 34 seats. Emission is paid only for validation work for
+    ten years; thereafter validators live on transaction fees alone, inside a
+    hardcoded constitution no majority can amend.</p>
+  </section>
+
+  <section id="vision">
+    <h2>2. Vision — why Xentrium exists</h2>
+    <p>Blockchains solved digital money at a price ordinary users pay every
+    day. Three structural problems motivated Xentrium:</p>
+    <ul>
+      <li><strong>Ever-growing data.</strong> A blockchain requires every
+      participant to store the entire history of everyone, forever — hundreds
+      of gigabytes and climbing. Xentrium keeps only current state plus a
+      30-day window, so a node stays small forever.</li>
+      <li><strong>Energy consumption.</strong> Mining converts electricity
+      into trust — an arms race of hardware and power. Xentrium reaches
+      consensus through validators with stake at risk; security comes from
+      skin in the game, not wasted watts.</li>
+      <li><strong>Total transparency.</strong> On a blockchain every payment
+      is visible to everyone, forever. In Xentrium, only the involved parties
+      hold a cryptographically sealed receipt — the way a shopkeeper and a
+      customer each keep the receipt of a purchase. No receipt, no warranty;
+      your history is your property and your responsibility.</li>
+    </ul>
+    <p>Privacy by design. Efficiency by design. Ownership by design.</p>
+  </section>
+
+  <section id="architecture">
+    <h2>3. Architecture — state, not history</h2>
+    <p>The network state contains accounts (liquid, staked and unbonding
+    balances), validator registrations, the emission pool, the governance
+    reserve, and the invariant counters (total burned, fees in transit).
+    The chain is transaction-driven: rounds without transactions produce no
+    new state — a static state number is normal, not a stall.</p>
+    <p>Division of responsibility:</p>
+    <table>
+      <tr><th>What</th><th>Who keeps it</th><th>How long</th></tr>
+      <tr><td>Current state (balances, stakes, validators)</td><td>Network</td><td>Permanent</td></tr>
+      <tr><td>Transactions of the last 30 days</td><td>Network</td><td>Validation window</td></tr>
+      <tr><td>Daily state snapshots</td><td>Network</td><td>Per snapshot policy</td></tr>
+      <tr><td>Your complete transaction history</td><td>You, in your wallet</td><td>As long as you want</td></tr>
+      <tr><td>Proof of your payments</td><td>You, as receipts</td><td>Permanent</td></tr>
+    </table>
+    <p>Because there is no eternal history to re-audit, correctness is
+    guaranteed differently: by mathematical invariant at every single state
+    transition (§16).</p>
+  </section>
+
+  <section id="node">
+    <h2>4. Every wallet is a full node</h2>
+    <p>One executable — about 15&nbsp;MB for the wallet, about 64&nbsp;MB for
+    the node — contains wallet, node and full state. No separate downloads,
+    no node knowledge, no configuration. State is pulled in via certificate
+    catch-up, never embedded in the binary.</p>
+    <p>This is only possible because the state stays small — the 30-day
+    pruning is a load-bearing pillar of the design, not an optimization.
+    The consequence: the network has no user/operator class divide. Every
+    participant carries the same full state and the same verification
+    power.</p>
+  </section>
+
+  <section id="consensus">
+    <h2>5. Consensus — the sortition committee</h2>
+    <p><strong>Bootstrap phase (0–20 validators):</strong> the network runs
+    with bootstrap rules; snapshots are generated as synchronization
+    checkpoints. Full committee consensus activates automatically at
+    <strong>21 or more active validators</strong>.</p>
+    <p><strong>Committee:</strong> a fixed 51 seats, drawn each round by
+    stake-proportional sortition from all eligible validators. Validators may
+    hold multiple seats; with 5,000 validators or with 21, the same 51 seats
+    distribute with exact proportionality in expectation. There is no
+    candidate pool and no top-N cutoff — small stakers are rarely drawn, but
+    honestly, never structurally excluded.</p>
+    <p><strong>Finality:</strong> a state is final when signatures covering
+    at least <strong>34 of 51 seats (67%)</strong> commit to the same
+    outcome. Sortition replaced weighted sampling without replacement after
+    simulation proved the latter was not proportional — a 34% whale could
+    capture ~87% of committee weight when the rest of the network was
+    fragmented. Per-seat proportional drawing removes that hidden
+    concentration reward entirely.</p>
+    <p><strong>Consensus weight is linear in stake:</strong>
+    <code>effective_weight = locked_stake × performance_factor</code>, where
+    the performance factor is an uptime multiplier between 0 and 1 measured
+    per epoch. Splitting stake across multiple validators yields exactly the
+    same weight — there is no splitting advantage and no Sybil defense to
+    game.</p>
+  </section>
+
+  <section id="network">
+    <h2>6. Network layer</h2>
+    <p>Peers communicate over TCP secured with TLS. Every connection presents
+    a certificate bound to the node id, followed by a signed application
+    handshake (ed25519); certificate id, handshake id and derived public key
+    must all match. Messages are length-prefixed frames (16&nbsp;MiB cap) and
+    each connection has a bounded outbound queue so one slow peer cannot
+    stall the others.</p>
+    <p>Peer discovery combines bootstrap nodes with periodic peer exchange.
+    Validators behind home-router NAT participate over outbound connections —
+    a deliberate design assumption under testnet validation, because
+    validators are expected to be ordinary users on ordinary PCs.</p>
+  </section>
+
+  <section id="snapshots">
+    <h2>7. Snapshots and the 30-day window</h2>
+    <p>A compressed state snapshot is generated every 24 hours. In the
+    consensus phase a snapshot becomes authoritative only with signatures
+    covering ≥34 committee seats. Nodes keep the current state, daily
+    snapshots and the last 30 days of transactions; anything older is
+    pruned once a newer valid snapshot exists.</p>
+    <p><strong>Trustless catch-up:</strong> a node that falls behind does not
+    adopt any peer's state. It requests finality certificates and replays the
+    chain forward, verifying each certificate by re-execution against its own
+    state. Only when certificate catch-up provably cannot make progress does
+    the documented trusted-state exception apply.</p>
+    <p><strong>Finality durability:</strong> a finalized state may never be
+    lost by a restart. Certificates and post-finality state are written
+    synchronously in the adoption path — certificate first, then state — and
+    at boot the node replays its own stored certificates forward before
+    participating again.</p>
+  </section>
+
+  <section id="receipts">
+    <h2>8. Receipts and finality certificates</h2>
+    <p>The network prunes transactions after 30 days; proof must therefore
+    travel with the user, not with the network. At the moment of finality a
+    <strong>finality certificate</strong> is issued for the whole round: the
+    batch of transactions in canonical order, the resulting state hash, and
+    the voter signatures over the commitment
+    <code>hash(round, batch_hash, state_hash)</code>. Inclusion in the batch
+    <em>is</em> the inclusion proof.</p>
+    <p>Certificates are stored by every node for 30 days and automatically
+    collected into the wallets of the parties involved. Verification is
+    trustless by re-execution: a verifier re-runs the batch against a state
+    it finalized itself, recounts committee seats from its own state, and
+    demands ≥34 seats of valid signatures. A lying peer can waste time,
+    never corrupt state.</p>
+    <p>Receipts export to <strong>PDF, TXT and CSV/JSON</strong> — for
+    humans, archives and accountants.</p>
+  </section>
+
+  <section id="vault">
+    <h2>9. The vault — wallet security</h2>
+    <p>A vault protects against theft and against loss.</p>
+    <p><strong>Against theft:</strong> private keys never leave the device
+    and all signing is local. The wallet is encrypted with AES-256-GCM and
+    Argon2id key derivation. An <strong>optional auto-lock</strong> can be
+    enabled to lock the wallet itself after a chosen period of
+    inactivity while the user is away.
+    <strong>Spending limits</strong> let the user cap outflows; loosening or
+    removing a limit carries a consensus-enforced 48-hour delay, so a thief
+    cannot drain an account quickly. <strong>Locked stake</strong> is itself
+    an anti-theft layer: unstaking triggers the 14-day unbonding window,
+    giving the true owner time to react.</p>
+    <p><strong>Against loss:</strong> encrypted backup export to USB or
+    external media, using the same encryption strength as the wallet itself.
+    Auto-backup runs after every finalized transaction and at shutdown —
+    an opt-in feature activated by choosing a backup destination — rotating
+    the last 10 copies so corruption is never copied over corruption. The wallet warns when the backup target is on the same
+    disk as the original, and gently reminds when the last external backup
+    grows old.</p>
+    <p><strong>Two-key model:</strong> the ownership key lives in the wallet
+    behind the password; a separate disposable signing key lives hot on the
+    validating machine. Votes, weight, performance and slashing all account
+    to the owner — the signing key can never move funds. Its compromise means
+    sabotage, never theft.</p>
+  </section>
+
+  <section id="backup">
+    <h2>10. Backup, restore and migration</h2>
+    <p>Restoring an old backup never loses <em>money</em> — balances live in
+    the network state and keys restore access. What an old backup loses is
+    receipts created after it, and any addresses created after it. To make
+    sure no receipt is ever lost, enabling auto-backup is strongly
+    recommended: the user first chooses a backup destination, after which
+    the wallet backs itself up after every finalized transaction and at
+    shutdown, rotating the last 10 copies. Because
+    the network retains 30 days of transactions, a restore automatically
+    resyncs those receipts; the true gap is at most the period older than
+    30 days.</p>
+    <p>Migration to a new computer is a first-class, guided flow — the same
+    operation as disaster recovery — with explicit warnings against running
+    the same validator key in two places (§18).</p>
+  </section>
+
+  <section id="staking">
+    <h2>11. Staking is validating</h2>
+    <p>There is no passive-staker tier. Emission is paid only for validation
+    service; locking money is staking, and what it is for is validating.
+    The user freely chooses the locked amount — visible as a separate
+    balance, not spendable while locked.</p>
+    <p><strong>Unbonding: 14 days.</strong> Unstaking starts a 14-day period
+    with no rewards, during which the stake is still slashable for fraud
+    committed before unstaking — the enforcement window that makes slashing
+    meaningful. Increasing stake is immediate; decreasing enters unbonding.
+    The wallet never lets a user lock 100% of their balance, reserving enough
+    for the fee to unstake.</p>
+  </section>
+
+  <section id="economics">
+    <h2>12. Economics — supply, emission, fees</h2>
+    <p><strong>Supply: 100,000,000 XNT, fixed forever.</strong> Genesis:
+    5M founder wallet (transparent, never stakes) + 81M scheduled emission +
+    14M governance-guarded reserve.</p>
+    <p><strong>Emission (hardcoded, ten years):</strong></p>
+    <table>
+      <tr><th>Year</th><th>Yearly (XNT)</th><th>Daily (XNT)</th><th>Cumulative</th></tr>
+      <tr><td>1</td><td>15,134,965</td><td>41,466</td><td>15,134,965</td></tr>
+      <tr><td>2</td><td>12,864,720</td><td>35,246</td><td>27,999,685</td></tr>
+      <tr><td>3</td><td>10,935,012</td><td>29,959</td><td>38,934,697</td></tr>
+      <tr><td>4</td><td>9,294,761</td><td>25,465</td><td>48,229,458</td></tr>
+      <tr><td>5</td><td>7,900,547</td><td>21,645</td><td>56,130,005</td></tr>
+      <tr><td>6</td><td>6,715,465</td><td>18,399</td><td>62,845,470</td></tr>
+      <tr><td>7</td><td>5,708,145</td><td>15,639</td><td>68,553,615</td></tr>
+      <tr><td>8</td><td>4,851,923</td><td>13,293</td><td>73,405,538</td></tr>
+      <tr><td>9</td><td>4,124,134</td><td>11,299</td><td>77,529,672</td></tr>
+      <tr><td>10</td><td>3,470,328</td><td>9,508</td><td>81,000,000</td></tr>
+      <tr><th>Total</th><th>81,000,000</th><th>—</th><th>81,000,000</th></tr>
+    </table>
+    <p><strong>Rewards:</strong> the daily pool is the day's emission plus
+    all of the day's fees, distributed 100% pro-rata by effective weight —
+    no equal-split component, which would be a Sybil invitation. Fee-only
+    rewards cannot bootstrap a network (matching year-1 emission would take
+    &gt;400 million transactions/day), so emission is the construction budget
+    that pays early validators when risk is highest, and the distribution
+    mechanism that brings the currency into circulation.</p>
+    <p><strong>Fees:</strong> 0.0001 XNT, fixed and predictable — the wallet
+    shows the exact cost before signing. Governance may move the minimum fee
+    only inside the constitutional corridor
+    (0.00000001–0.01&nbsp;XNT), at most doubling or halving per proposal,
+    with ≥30 days between changes. After year ten, validators earn fees
+    alone: the end state is a network sustained purely by usage, with zero
+    inflation.</p>
+    <p><strong>The 14M reserve:</strong> a security buffer under protocol
+    control. Only after emission ends, and only while a governance approval
+    (33% quorum, one-year lifetime) is active, may it top up daily rewards to
+    a floor of 25% of the year-10 daily emission (~2,377 XNT/day), capped at
+    1.4M XNT per year and stopping automatically. Reserves you hope never
+    to need.</p>
+  </section>
+
+  <section id="slashing">
+    <h2>13. Slashing</h2>
+    <p>Slashing applies only to cryptographically proven fraud. Bad luck is
+    never punished; provable fraud always is.</p>
+    <table>
+      <tr><th>Behavior</th><th>Consequence</th></tr>
+      <tr><td>Offline / downtime</td><td>Missed rewards, lower performance factor — never slashing</td></tr>
+      <tr><td>Proven double-signing of conflicting states</td><td>20% of locked stake burned + 30-day suspension; removal on repeat</td></tr>
+    </table>
+    <p>Evidence must be objective and self-verifying: two signatures by the
+    same key over the same state number with conflicting state hashes — any
+    node can verify it, no voting, no interpretation. Two signatures over the
+    <em>identical</em> hash are not fraud (the classic duplicate-instance
+    accident). Slashed stake is burned, benefiting all honest holders. The
+    14-day unbonding period guarantees enforcement — a validator cannot
+    unstake to escape punishment.</p>
+  </section>
+
+  <section id="governance">
+    <h2>14. Governance</h2>
+    <p>Voting weight is proportional to locked stake. Proposals run a 30-day
+    voting period followed by a 30-day activation delay — a deliberate
+    protection: if incumbents attempt something unfair, the community has 60
+    days to react, exit or raise alarm.</p>
+    <table>
+      <tr><th>Proposal type</th><th>Quorum</th></tr>
+      <tr><td>Standard parameters (fees, timings)</td><td>15% of total locked stake, 67% yes</td></tr>
+      <tr><td>Reserve deployment</td><td>33% of total locked stake</td></tr>
+      <tr><td>Constitutional items</td><td>Impossible — hardcoded</td></tr>
+    </table>
+    <p>One-way doors deserve higher thresholds than revolving doors: a wrong
+    fee can be corrected; 14M XNT leaving the reserve cannot come back.</p>
+  </section>
+
+  <section id="constitution">
+    <h2>15. The constitution</h2>
+    <p>Never changeable through governance, by any majority, ever:</p>
+    <ol>
+      <li>The emission schedule — hardcoded, final</li>
+      <li>The 100M supply cap — no new coins, not even "for the good of the network"</li>
+      <li>Permissionless staking — nobody can block entry</li>
+      <li>Proportional governance weight — no superpowers for early validators</li>
+      <li>The fee corridor — floor 0.00000001 XNT, ceiling 0.01 XNT</li>
+      <li>The quorum floor — governance may raise quorums, never lower them</li>
+    </ol>
+    <p>The meta-rule that protects everything: the rules about changing rules
+    are the hardest to change.</p>
+  </section>
+
+  <section id="invariants">
+    <h2>16. Supply accounting invariants</h2>
+    <p>With no eternal ledger to audit after the fact, correctness of the
+    money supply is guaranteed by invariant at every state transition:</p>
+    <pre>sum(liquid) + sum(staked) + sum(unbonding)
+  + emission pool + reserve + fees in transit
+= 100,000,000 XNT − total_burned</pre>
+    <p>Nothing else may exist; there is nowhere for value to hide.
+    <code>total_burned</code> is monotone — nothing can ever un-burn. All
+    arithmetic is integer base units (1 XNT = 10<sup>8</sup>); floats are
+    forbidden in value transfer. A transition that violates the invariant is
+    invalid — it halts finalization rather than being patched over — and the
+    property is machine-tested over millions of randomized transitions,
+    including the year-boundary emission steps where rounding bugs hide.</p>
+  </section>
+
+  <section id="machineid">
+    <h2>17. MachineID</h2>
+    <p>MachineID is a technical node identifier — honestly what it is, and
+    explicitly <em>not</em> a Sybil defense. Stake is the only cost of
+    participation; linear weight makes splitting pointless, so no
+    one-validator-per-machine fiction is needed.</p>
+  </section>
+
+  <section id="duplicate">
+    <h2>18. Duplicate wallet guard</h2>
+    <p>Running the same wallet on two machines is how real people get slashed
+    for double-signing. Xentrium detects a duplicate by public key at
+    connection time — never by IP, which is ephemeral and never persisted.
+    Validators face hard enforcement: the network refuses a second active
+    node with the same validator key. Regular wallets get a warning and a
+    conflict notification; the true owner activates their instance with a
+    signed operation, which automatically terminates the other session — a
+    thief holding only a copied backup, without the password, can never
+    pass. Ghost sessions from crashed or stolen devices can never lock out
+    the legitimate owner.</p>
+  </section>
+
+  <section id="deployment">
+    <h2>19. Deployment</h2>
+    <p>Nodes are ordinary machines: the wallet embeds and orchestrates the
+    node, so enabling validation is one user action — no separate downloads
+    or key juggling. Minimum requirements stay modest by design: the wallet
+    app is ~15&nbsp;MB, the node ~64&nbsp;MB, state starts in megabytes and
+    grows slowly, and CPU load sits near idle between rounds. If a computer
+    can run a browser, it can run Xentrium.</p>
+  </section>
+
+  <section id="liability">
+    <h2>20. Community project &amp; liability</h2>
+    <div class="community-box">
+      <p><strong>Xentrium is a community project.</strong> There is no
+      company behind it, no investment product, and no promise of profit.
+      XNT is not offered as an investment and no value is promised or
+      implied.</p>
+      <p><strong>Use at your own risk and responsibility.</strong> The
+      software is provided as-is, without warranty of any kind. You are
+      solely responsible for your keys, your passwords, your backups and the
+      machines you run validators on. Loss of access, loss of receipts,
+      slashing through misuse, or any other damage is borne by the user —
+      there is no central party to appeal to, by design.</p>
+      <p>Participation means running software that helps keep a shared
+      network honest. What you get is a working network and the receipts
+      that prove your part in it — nothing more, nothing less. Nothing in
+      this document is financial, legal or tax advice.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <img src="assets/logo.png" alt="" width="24" height="24">
+  <span>Xentrium (XNT) — privacy by design. Efficiency by design. Ownership by design.</span>
+</footer>
+
+</body>
+</html>

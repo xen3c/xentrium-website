@@ -1,0 +1,63 @@
+/* Whitepaper layout — extends styles.css palette */
+
+.wp { max-width: 860px; margin: 0 auto; padding: 48px 24px 72px; }
+
+.wp-title {
+  text-align: center; margin: -48px -24px 40px; padding: 140px 24px 120px;
+  background:
+    linear-gradient(rgba(14, 11, 6, 0.5), rgba(22, 17, 10, 0.9)),
+    url("assets/whitepaper_header.jpg") center / cover no-repeat;
+  border-bottom: 1px solid var(--border);
+}
+.wp-title h1 { color: var(--gold); font-size: 2.1rem; letter-spacing: 0.04em; }
+.wp-meta { color: var(--text-dim); font-size: 0.9rem; margin-top: 8px; }
+
+.toc {
+  background: var(--bg-window); border: 1px solid var(--border);
+  border-radius: 8px; padding: 20px 30px; margin-bottom: 48px;
+}
+.toc h2 { color: var(--gold); font-size: 1.1rem; margin-bottom: 10px; }
+.toc ol { columns: 2; padding-left: 22px; }
+.toc li { margin-bottom: 5px; }
+.toc a { color: var(--text-dim); text-decoration: none; font-size: 0.93rem; }
+.toc a:hover { color: var(--gold); }
+
+.wp section { margin-bottom: 44px; }
+.wp h2 {
+  color: var(--gold); font-size: 1.45rem;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+.wp p, .wp li { color: var(--text-dim); font-size: 0.98rem; }
+.wp p + p, .wp p + ul, .wp ul + p, .wp p + table, .wp p + ol { margin-top: 12px; }
+.wp ul, .wp ol { padding-left: 22px; }
+.wp li { margin-bottom: 6px; }
+.wp strong { color: var(--text); }
+.wp em { color: var(--text); }
+
+.wp code {
+  background: var(--bg-deep); border: 1px solid var(--border);
+  border-radius: 4px; padding: 1px 6px;
+  color: var(--gold); font-size: 0.9em;
+}
+.wp pre {
+  background: var(--bg-deep); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px 20px; margin-top: 12px;
+  color: var(--gold); font-size: 0.9rem; overflow-x: auto;
+}
+
+.wp table {
+  width: 100%; border-collapse: collapse; margin-top: 14px;
+  font-size: 0.92rem;
+}
+.wp th, .wp td {
+  padding: 8px 12px; border: 1px solid var(--border); text-align: left;
+}
+.wp th { background: var(--bg-card); color: var(--gold); font-weight: 600; }
+.wp td { color: var(--text-dim); }
+.wp tr:nth-child(even) td { background: var(--bg-window); }
+
+@media (max-width: 640px) {
+  .toc ol { columns: 1; }
+  .wp-title h1 { font-size: 1.6rem; }
+}
